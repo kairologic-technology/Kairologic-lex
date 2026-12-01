@@ -1,0 +1,38 @@
+name: Phase 0 Spike and Benchmark
+
+on:
+  push:
+    branches:
+      - phase0-spike
+  workflow_dispatch:
+
+jobs:
+  phase0:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install host runner dependencies
+        run: python -m pip install --upgrade pip && pip install pymupdf pillow pypdf psutil
+
+      - name: Print runner environment
+        run: |
+          nproc
+          free -m
+          docker --version
+
+      - name: Run Phase 0 suite (synthetic data only)
+        run: bash phase0/run_all.sh
+
+      - name: Upload Phase 0 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase0-evidence
+          path: phase0/evidence/

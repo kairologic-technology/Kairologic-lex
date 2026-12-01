@@ -36,6 +36,20 @@ tools/selftest.py, tools/make_sample_pdf.py
 ```
 
 ## Session log
+### 2026-12-01 — Phase 0 Spike & Benchmark (`phase0-spike` branch)
+**Requested:** Execute Phase 0 (all 10 tasks) in `phase0/` without modifying `court_ocr/`.
+
+**Done:**
+- Created `phase0/Dockerfile`, `phase0/run_job.py`, `phase0/run_wrapper.py`, `phase0/make_samples.py`, `phase0/test_isolation.py`, `phase0/test_failures.py`, `phase0/test_ocr_accuracy.py`, `phase0/licences.py`, `phase0/verify_package.py`, `phase0/run_all.sh`, and `phase0/PHASE0_REPORT.md`.
+- `git diff main -- court_ocr/` is empty (0 engine edits).
+- Isolation & failure tests passed: parallel jobs (`iso_A`, `iso_B`) did not mix outputs and left 0 temp files; `corrupt`, `encrypted`, `zero_byte`, and `killed_timeout` exited non-zero with 0 work leftovers.
+- Host benchmarks (`OMP_THREAD_LIMIT=1`, synthetic 50% digital / 50% 150-DPI scan, **indicative only — unconstrained Windows host**): 278 pages took 138.92s (411.6 MB RSS) at `ocr.jobs=1`, 60.99s (811.0 MB RSS) at `ocr.jobs=2`, 49.80s (942.6 MB RSS) at `ocr.jobs=4`; all 9 runs passed `verify_package.py`.
+- OCR accuracy (`phase0/tessdata/` with `tessdata_fast` for `hin`/`mar`): `eng` `mean_cer=0.0`, `hin` `mean_cer=0.2828`, `mar` `mean_cer=0.1413` (10 pages each). Missing-pack code path traced in `court_ocr/pipeline.py:362-370` (falls back to `eng` with warning, setting `report.ok=False`).
+- `phase0/run_all.sh` updated for Ubuntu + Docker (`--cpus 2 --memory 4g` and `--cpus 4 --memory 8g`).
+- Licences: flagged `pymupdf` (AGPL-3.0) and `ghostscript` (AGPL-3.0).
+
+**Blocked / Next:** Docker build and container `--cpus`/`--memory` runs blocked on this host (no Docker/WSL); worker sizing deferred until container benchmarks run. Run `bash phase0/run_all.sh` on an Ubuntu/Docker runner and resolve D4 (PyMuPDF licence) before Phase 1.
+
 ### 2026-09-28 — OCR quality + speed measured on this machine (court-safety proof)
 **Question asked:** "will OCR give correct output for court, never incomplete or blurry,
 and how long does a 300-page PDF take?"
